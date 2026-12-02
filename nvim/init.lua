@@ -47,6 +47,17 @@ map('n', '<leader>rn', vim.lsp.buf.rename)
 map('n', '<leader>gd', ':Git difftool -y ')
 map('n', '<leader>gs', ':Git<CR>')
 
+-- Copy the visual selection as a Claude Code mention (@path#L10-20) to the clipboard.
+map('x', '<leader>cc', function()
+  local first, last = vim.fn.line('v'), vim.fn.line('.')
+  if first > last then first, last = last, first end
+  local range = first == last and ('L' .. first) or ('L' .. first .. '-' .. last)
+  local ref = '@' .. vim.fn.expand('%:.') .. '#' .. range
+  vim.fn.setreg('+', ref)
+  vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes('<Esc>', true, false, true), 'n', false)
+  vim.notify('Copied ' .. ref)
+end)
+
 require("mason").setup()
 require("mason-lspconfig").setup({
   ensure_installed = { "ts_ls", "eslint", "lua_ls" },
